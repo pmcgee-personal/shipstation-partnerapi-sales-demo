@@ -20,7 +20,7 @@ A full-stack test harness demonstrating ShipStation Partner API integration with
                   │
                   ▼
 ┌─────────────────────────────────────────┐
-│  AWS API Gateway + Lambda (Node.js 20)  │
+│  AWS API Gateway + Lambda (Node.js 24)  │
 │  ├─ requestOtp, verifyOtp (public)      │
 │  ├─ createAccount, listAccounts   ┐     │
 │  ├─ directLogin (to ShipStation)  │     │
@@ -40,7 +40,7 @@ A full-stack test harness demonstrating ShipStation Partner API integration with
 **Tech Stack:**
 
 - **Frontend:** React 18 + Vite + TailwindCSS
-- **Backend:** Node.js 20 + AWS Lambda + API Gateway
+- **Backend:** Node.js 24 + AWS Lambda + API Gateway
 - **Auth:** Amazon Cognito passwordless email OTP + Cognito API Gateway authorizer
 - **Database:** DynamoDB
 - **Storage:** S3 + CloudFront

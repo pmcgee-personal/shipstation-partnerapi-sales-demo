@@ -63,6 +63,14 @@ provider:
       Resource:
         - arn:aws:logs:${aws:region}:${aws:accountId}:log-group:/aws/lambda/${self:service}-${self:provider.stage}-*
 
+plugins:
+  - serverless-prune-plugin
+
+custom:
+  prune:
+    automatic: true
+    number: 3
+
 # We will define our Lambda endpoints here.
 functions:
   createAccount:

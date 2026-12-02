@@ -10,7 +10,8 @@
   "author": "",
   "license": "ISC",
   "devDependencies": {
-    "serverless": "^3.40.0"
+    "serverless": "^3.40.0",
+    "serverless-prune-plugin": "^2.1.0"
   },
   "dependencies": {
     "@aws-sdk/client-cognito-identity-provider": "^3.1063.0",

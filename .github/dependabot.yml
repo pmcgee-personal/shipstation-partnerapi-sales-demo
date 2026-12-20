@@ -24,6 +24,12 @@ updates:
           - "esbuild"
           - "jsdom"
           - "@testing-library/*"
+      # i18next and react-i18next have to move together (peer dependency)
+      i18n:
+        applies-to: version-updates
+        patterns:
+          - "i18next"
+          - "react-i18next"
       minor-and-patch:
         applies-to: version-updates
         update-types: ["minor", "patch"]
@@ -36,6 +42,9 @@ updates:
       - dependency-name: "@types/react"
         update-types: ["version-update:semver-major"]
       - dependency-name: "@types/react-dom"
+        update-types: ["version-update:semver-major"]
+      # Tailwind 4 needs a migration (postcss plugin + CSS import)
+      - dependency-name: "tailwindcss"
         update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "npm"

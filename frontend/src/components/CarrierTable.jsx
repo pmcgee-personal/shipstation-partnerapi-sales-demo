@@ -1,13 +1,9 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import PropTypes from "prop-types";
 import { themeConfig } from "../shells/modern-wms/themeConfig";
 import { ChevronDown, ChevronRight } from "lucide-react";
 
 function CarrierTable({ carriers, isLoading }) {
-  CarrierTable.propTypes = {
-    carriers: PropTypes.arrayOf(PropTypes.object),
-    isLoading: PropTypes.bool,
-  };
   const [expandedRows, setExpandedRows] = useState([]);
 
   const handleRowClick = (carrierId) => {
@@ -75,7 +71,7 @@ function CarrierTable({ carriers, isLoading }) {
             const isExpanded =
               isExpandable && expandedRows.includes(carrier.carrier_id);
             return (
-              <>
+              <Fragment key={carrier.carrier_id}>
                 {/* Main Carrier Row */}
                 <tr
                   className={`hover:bg-gray-50 transition-colors ${
@@ -156,7 +152,7 @@ function CarrierTable({ carriers, isLoading }) {
                     </td>
                   </tr>
                 )}
-              </>
+              </Fragment>
             );
           })}
         </tbody>
@@ -164,5 +160,10 @@ function CarrierTable({ carriers, isLoading }) {
     </div>
   );
 }
+
+CarrierTable.propTypes = {
+  carriers: PropTypes.arrayOf(PropTypes.object),
+  isLoading: PropTypes.bool,
+};
 
 export default CarrierTable;

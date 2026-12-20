@@ -18,12 +18,6 @@ import { generateDemoDetails } from "../utils/demoUtils";
 // 2. The inline generator definition has been completely removed.
 
 function DemoBar({ activeAccountId, setActiveAccountId, userEmail, onLogout }) {
-  DemoBar.propTypes = {
-    activeAccountId: PropTypes.string,
-    setActiveAccountId: PropTypes.func,
-    userEmail: PropTypes.string,
-    onLogout: PropTypes.func,
-  };
   const [accounts, setAccounts] = useState([]);
   const [isCreating, setIsCreating] = useState(false);
   const [isLoadingAccounts, setIsLoadingAccounts] = useState(true);
@@ -204,5 +198,12 @@ function DemoBar({ activeAccountId, setActiveAccountId, userEmail, onLogout }) {
     </div>
   );
 }
+
+DemoBar.propTypes = {
+  activeAccountId: PropTypes.string,
+  setActiveAccountId: PropTypes.func,
+  userEmail: PropTypes.string,
+  onLogout: PropTypes.func,
+};
 
 export default DemoBar;

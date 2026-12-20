@@ -7,10 +7,6 @@ import CarrierTableSection from "./CarrierTableSection";
 import WarehouseLocationsSection from "./WarehouseLocationsSection";
 
 function CarrierSettings({ activeAccountId }) {
-  CarrierSettings.propTypes = {
-    activeAccountId: PropTypes.string,
-  };
-
   // Carrier states
   const [carriers, setCarriers] = useState([]);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -138,5 +134,9 @@ function CarrierSettings({ activeAccountId }) {
     </div>
   );
 }
+
+CarrierSettings.propTypes = {
+  activeAccountId: PropTypes.string,
+};
 
 export default CarrierSettings;

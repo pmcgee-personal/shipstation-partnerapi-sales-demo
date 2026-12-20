@@ -4,16 +4,53 @@ updates:
     directory: "/frontend"
     schedule:
       interval: "monthly"
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
     groups:
+      # Security fixes: one PR instead of one per package
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+      # Must come before minor-and-patch (first matching group wins).
+      # Keeps vite/vitest/esbuild moving together, majors included.
+      test-and-build-tooling:
+        applies-to: version-updates
+        patterns:
+          - "vite"
+          - "vitest"
+          - "@vitest/*"
+          - "@vitejs/*"
+          - "esbuild"
+          - "jsdom"
+          - "@testing-library/*"
       minor-and-patch:
+        applies-to: version-updates
         update-types: ["minor", "patch"]
+    ignore:
+      # React 19 is a deliberate migration, not a bot PR
+      - dependency-name: "react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-dom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react-dom"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "npm"
     directory: "/backend"
     schedule:
       interval: "monthly"
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
     groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
       minor-and-patch:
+        applies-to: version-updates
         update-types: ["minor", "patch"]
     ignore:
       - dependency-name: "serverless"
@@ -23,3 +60,6 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    groups:
+      actions:
+        patterns: ["*"]

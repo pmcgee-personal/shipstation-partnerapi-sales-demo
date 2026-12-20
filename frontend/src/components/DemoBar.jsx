@@ -25,6 +25,18 @@ function DemoBar({ activeAccountId, setActiveAccountId, userEmail, onLogout }) {
   const [isCountryMenuOpen, setIsCountryMenuOpen] = useState(false);
   const countryMenuRef = useRef(null);
 
+  const loadAccounts = async () => {
+    try {
+      const data = await api.listAccounts();
+      setAccounts(data);
+      setError(null);
+    } catch (err) {
+      const msg = err.message || "Unknown error";
+      console.error("Failed to load accounts:", err);
+      setError(`Failed to fetch accounts: ${msg}`);
+    }
+  };
+
   useEffect(() => {
     const fetchInitialData = async () => {
       setIsLoadingAccounts(true);
@@ -48,18 +60,6 @@ function DemoBar({ activeAccountId, setActiveAccountId, userEmail, onLogout }) {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [isCountryMenuOpen]);
-
-  const loadAccounts = async () => {
-    try {
-      const data = await api.listAccounts();
-      setAccounts(data);
-      setError(null);
-    } catch (err) {
-      const msg = err.message || "Unknown error";
-      console.error("Failed to load accounts:", err);
-      setError(`Failed to fetch accounts: ${msg}`);
-    }
-  };
 
   const handleCreateAccount = async (countryCode) => {
     setIsCountryMenuOpen(false);

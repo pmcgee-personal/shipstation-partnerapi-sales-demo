@@ -2,10 +2,6 @@ import { Loader2 } from "lucide-react";
 import PropTypes from "prop-types";
 
 function LocationTable({ warehouses, isLoading }) {
-  LocationTable.propTypes = {
-    warehouses: PropTypes.arrayOf(PropTypes.object),
-    isLoading: PropTypes.bool,
-  };
   if (isLoading) {
     return (
       <div className="mt-6 border border-dashed border-gray-300 rounded-lg p-8 text-center bg-gray-50">
@@ -91,5 +87,10 @@ function LocationTable({ warehouses, isLoading }) {
     </div>
   );
 }
+
+LocationTable.propTypes = {
+  warehouses: PropTypes.arrayOf(PropTypes.object),
+  isLoading: PropTypes.bool,
+};
 
 export default LocationTable;

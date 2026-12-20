@@ -15,9 +15,6 @@ import DashboardPage from "./DashboardPage"; // <-- Added our new import
 import AccountSettingsElement from "./AccountSettingsElement";
 
 function Layout({ activeAccountId }) {
-  Layout.propTypes = {
-    activeAccountId: PropTypes.string,
-  };
   const [activePage, setActivePage] = useState(() => {
     // Check if we specifically flagged a return from the Carrier Portal
     const isReturningFromAuth = localStorage.getItem(
@@ -117,5 +114,9 @@ function Layout({ activeAccountId }) {
     </div>
   );
 }
+
+Layout.propTypes = {
+  activeAccountId: PropTypes.string,
+};
 
 export default Layout;

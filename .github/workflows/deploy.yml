@@ -71,6 +71,7 @@ jobs:
         working-directory: backend
         env:
           AWS_REGION: us-west-2
+          SERVERLESS_ACCESS_KEY: ${{ secrets.SERVERLESS_ACCESS_KEY }}
           TABLE_NAME: ${{ secrets.TABLE_NAME }}
           LOG_LEVEL: ${{ secrets.LOG_LEVEL }}
           SSM_PARAM_API_KEY: ${{ secrets.SSM_PARAM_API_KEY }}

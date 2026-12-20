@@ -556,6 +556,11 @@ module.exports.directLogin = async (event, context) => {
 const FREIGHT_PROVIDER_ACCOUNTS_URL =
   "https://api.shipengine.com/v2/freight/provider_accounts";
 const FREIGHT_PLACEHOLDER_SERVICES_LABEL = "2 services";
+// Display names for freight_provider_code values shown in the UI. Codes not
+// listed here are shown as returned. carrier_code always keeps the raw code.
+const FREIGHT_PROVIDER_DISPLAY_NAMES = {
+  SPEEDSHIP: "Worldwide Express",
+};
 
 // Fails soft: any freight problem is logged and returns [] so the regular
 // carrier list still loads. (Log messages here deliberately avoid the
@@ -592,7 +597,9 @@ async function fetchFreightProviderAccounts(
       carrier_code:
         account.freight_provider_code || account.freight_provider_name,
       friendly_name:
-        account.freight_provider_code || account.freight_provider_name,
+        FREIGHT_PROVIDER_DISPLAY_NAMES[account.freight_provider_code] ||
+        account.freight_provider_code ||
+        account.freight_provider_name,
       nickname: account.account_number,
       services: [],
       services_label: FREIGHT_PLACEHOLDER_SERVICES_LABEL,

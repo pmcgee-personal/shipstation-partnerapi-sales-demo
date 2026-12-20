@@ -71,6 +71,8 @@ updates:
         applies-to: version-updates
         update-types: ["minor", "patch"]
     ignore:
+      # Now on Serverless v4. A move to v5 is deliberate: review licensing,
+      # auth and breaking changes first, so no bot PR for it.
       - dependency-name: "serverless"
         update-types: ["version-update:semver-major"]
 

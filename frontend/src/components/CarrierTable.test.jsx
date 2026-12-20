@@ -78,4 +78,27 @@ describe("CarrierTable Component", () => {
     const returnBadges = screen.getAllByText("Returns");
     expect(returnBadges).toHaveLength(1); // Only the first supports returns
   });
+
+  it("renders a freight provider account with a placeholder services label and no expand", () => {
+    const freightCarriers = [
+      {
+        carrier_id: "se-18",
+        carrier_code: "SPEEDSHIP",
+        friendly_name: "SPEEDSHIP",
+        nickname: "W001399668",
+        services: [],
+        services_label: "2 services",
+        is_freight: true,
+      },
+    ];
+    render(<CarrierTable carriers={freightCarriers} isLoading={false} />);
+
+    expect(screen.getByText("SPEEDSHIP")).toBeInTheDocument();
+    expect(screen.getByText("W001399668")).toBeInTheDocument();
+    expect(screen.getByText("2 services")).toBeInTheDocument();
+
+    // Clicking a freight row must not throw or expand anything.
+    fireEvent.click(screen.getByText("SPEEDSHIP").closest("tr"));
+    expect(screen.queryByText("Available Services")).not.toBeInTheDocument();
+  });
 });

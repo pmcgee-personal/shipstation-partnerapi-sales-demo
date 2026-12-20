@@ -104,7 +104,10 @@ function Layout({ activeAccountId }) {
           {/* --> Updated to render our new page component <-- */}
           {activePage === "dashboard" && <DashboardPage />}
           {activePage === "carrier-settings" && (
-            <CarrierSettings activeAccountId={activeAccountId} />
+            <CarrierSettings
+              key={activeAccountId}
+              activeAccountId={activeAccountId}
+            />
           )}
           {activePage === "account-settings-element" && (
             <AccountSettingsElement activeAccountId={activeAccountId} />

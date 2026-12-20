@@ -9,20 +9,24 @@ import WarehouseLocationsSection from "./WarehouseLocationsSection";
 function CarrierSettings({ activeAccountId }) {
   // Carrier states
   const [carriers, setCarriers] = useState([]);
-  const [isSyncing, setIsSyncing] = useState(false);
+  // Start in the loading state when an account is already selected; the
+  // parent remounts this component (key) when the account changes.
+  const [isSyncing, setIsSyncing] = useState(Boolean(activeAccountId));
   const [isRedirecting, setIsRedirecting] = useState(false);
 
   // Warehouse states
   const [warehouses, setWarehouses] = useState([]);
-  const [isLoadingWarehouses, setIsLoadingWarehouses] = useState(false);
+  const [isLoadingWarehouses, setIsLoadingWarehouses] = useState(
+    Boolean(activeAccountId),
+  );
   const [isAddingWarehouse, setIsAddingWarehouse] = useState(false);
 
   // Common
   const [error, setError] = useState(null);
 
+  // The loaders below only set state after an await. Callers that want the
+  // loading spinner (handleRefresh, handleAddLocation) set it first.
   const loadCarrierSettings = useCallback(async () => {
-    setIsSyncing(true);
-    setError(null);
     try {
       await api.getAccount(activeAccountId);
       const carriersData = await api.listCarriers(activeAccountId);
@@ -37,8 +41,6 @@ function CarrierSettings({ activeAccountId }) {
 
   const fetchWarehouses = useCallback(async () => {
     if (!activeAccountId) return;
-    setIsLoadingWarehouses(true);
-    setError(null);
     try {
       const warehousesData = await api.listWarehouses(activeAccountId);
       setWarehouses(warehousesData);
@@ -51,10 +53,11 @@ function CarrierSettings({ activeAccountId }) {
   }, [activeAccountId]);
 
   useEffect(() => {
-    if (activeAccountId) {
-      loadCarrierSettings();
-      fetchWarehouses();
-    }
+    if (!activeAccountId) return;
+    const loadAll = async () => {
+      await Promise.all([loadCarrierSettings(), fetchWarehouses()]);
+    };
+    loadAll();
   }, [activeAccountId, loadCarrierSettings, fetchWarehouses]);
 
   const handleAddLocation = async () => {
@@ -63,6 +66,7 @@ function CarrierSettings({ activeAccountId }) {
     setError(null);
     try {
       await api.createWarehouse(activeAccountId);
+      setIsLoadingWarehouses(true);
       await fetchWarehouses();
     } catch (err) {
       console.error(err);
@@ -88,6 +92,9 @@ function CarrierSettings({ activeAccountId }) {
   };
 
   const handleRefresh = () => {
+    setError(null);
+    setIsSyncing(true);
+    setIsLoadingWarehouses(true);
     loadCarrierSettings();
     fetchWarehouses();
   };

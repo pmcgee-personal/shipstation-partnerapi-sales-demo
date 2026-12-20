@@ -36,7 +36,8 @@ function CarrierTable({ carriers, isLoading }) {
           No carriers are currently connected.
         </p>
         <p className="text-gray-400 text-sm mt-1">
-          Click &quot;Connect to ShipStation API&quot; above to configure your carriers.
+          Click &quot;Connect to ShipStation API&quot; above to configure your
+          carriers.
         </p>
       </div>
     );
@@ -70,16 +71,24 @@ function CarrierTable({ carriers, isLoading }) {
         </thead>
         <tbody className="bg-white divide-y divide-gray-200">
           {carriers.map((carrier) => {
-            const isExpanded = expandedRows.includes(carrier.carrier_id);
+            const isExpandable = !carrier.is_freight;
+            const isExpanded =
+              isExpandable && expandedRows.includes(carrier.carrier_id);
             return (
               <>
                 {/* Main Carrier Row */}
                 <tr
-                  className="hover:bg-gray-50 transition-colors cursor-pointer"
-                  onClick={() => handleRowClick(carrier.carrier_id)}
+                  className={`hover:bg-gray-50 transition-colors ${
+                    isExpandable ? "cursor-pointer" : ""
+                  }`}
+                  onClick={
+                    isExpandable
+                      ? () => handleRowClick(carrier.carrier_id)
+                      : undefined
+                  }
                 >
                   <td className="px-4 py-4 text-center">
-                    {isExpanded ? (
+                    {!isExpandable ? null : isExpanded ? (
                       <ChevronDown size={16} className="text-gray-500" />
                     ) : (
                       <ChevronRight size={16} className="text-gray-400" />
@@ -93,7 +102,8 @@ function CarrierTable({ carriers, isLoading }) {
                   </td>
                   <td className="px-6 py-4 text-gray-600">
                     <span className="bg-slate-100 text-slate-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">
-                      {carrier.services?.length || 0} services
+                      {carrier.services_label ||
+                        `${carrier.services?.length || 0} services`}
                     </span>
                   </td>
                 </tr>

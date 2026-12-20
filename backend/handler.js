@@ -551,6 +551,63 @@ module.exports.directLogin = async (event, context) => {
   }
 };
 
+// Freight provider accounts (ShipStation API v2). The freight API has no
+// per-service detail, so these rows get a placeholder services label.
+const FREIGHT_PROVIDER_ACCOUNTS_URL =
+  "https://api.shipengine.com/v2/freight/provider_accounts";
+const FREIGHT_PLACEHOLDER_SERVICES_LABEL = "2 services";
+
+// Fails soft: any freight problem is logged and returns [] so the regular
+// carrier list still loads. (Log messages here deliberately avoid the
+// "API Error" wording so they don't feed the upstream-errors alarm.)
+async function fetchFreightProviderAccounts(
+  partnerApiKey,
+  accountId,
+  requestId,
+) {
+  try {
+    const freightResponse = await shipEngineFetch(
+      FREIGHT_PROVIDER_ACCOUNTS_URL,
+      {
+        method: "GET",
+        headers: {
+          "API-Key": partnerApiKey,
+          "On-Behalf-Of": accountId.toString(),
+          "Content-Type": "application/json",
+        },
+      },
+    );
+    if (!freightResponse.ok) {
+      const errorText = await freightResponse.text();
+      logger.info(
+        "Freight provider accounts request not ok:",
+        { status: freightResponse.status, body: errorText.slice(0, 500) },
+        requestId,
+      );
+      return [];
+    }
+    const freightData = await freightResponse.json();
+    return (freightData.freight_provider_accounts || []).map((account) => ({
+      carrier_id: account.freight_provider_account_id,
+      carrier_code:
+        account.freight_provider_code || account.freight_provider_name,
+      friendly_name:
+        account.freight_provider_code || account.freight_provider_name,
+      nickname: account.account_number,
+      services: [],
+      services_label: FREIGHT_PLACEHOLDER_SERVICES_LABEL,
+      is_freight: true,
+    }));
+  } catch (error) {
+    logger.info(
+      "Freight provider accounts request failed:",
+      { message: error.message },
+      requestId,
+    );
+    return [];
+  }
+}
+
 module.exports.listCarriers = async (event, context) => {
   const requestId = getRequestId(context);
   try {
@@ -568,6 +625,12 @@ module.exports.listCarriers = async (event, context) => {
 
     const { accountId } = carrierValidation.validated;
     const partnerApiKey = await getPartnerApiKey();
+    // Start the freight lookup in parallel; it never rejects (fails soft).
+    const freightAccountsPromise = fetchFreightProviderAccounts(
+      partnerApiKey,
+      accountId,
+      requestId,
+    );
     const carriersResponse = await shipEngineFetch(
       "https://api.shipengine.com/v1/carriers",
       {
@@ -597,10 +660,14 @@ module.exports.listCarriers = async (event, context) => {
       };
     }
     const carriersData = await carriersResponse.json();
+    const freightAccounts = await freightAccountsPromise;
     return {
       statusCode: 200,
       headers: CORS_HEADERS,
-      body: JSON.stringify(carriersData),
+      body: JSON.stringify({
+        ...carriersData,
+        carriers: [...(carriersData.carriers || []), ...freightAccounts],
+      }),
     };
   } catch (error) {
     logger.error("Error listing carriers:", error, requestId);

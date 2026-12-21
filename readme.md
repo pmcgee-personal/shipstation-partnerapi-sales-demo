@@ -40,13 +40,13 @@ A full-stack test harness demonstrating ShipStation Partner API integration with
 **Tech Stack:**
 
 - **Frontend:** React 18 + Vite + TailwindCSS
-- **Backend:** Node.js 24 + AWS Lambda + API Gateway
+- **Backend:** Node.js 24 + AWS Lambda + API Gateway, deployed with Serverless Framework v4
 - **Auth:** Amazon Cognito passwordless email OTP + Cognito API Gateway authorizer
 - **Database:** DynamoDB
 - **Storage:** S3 + CloudFront
 - **Elements:** `@shipengine/elements` (Account Settings, Connect External
   Carrier, Manage External Carriers React components)
-- **Testing:** Cypress (E2E)
+- **Testing:** Vitest (unit) + Cypress (E2E)
 
 ---
 
@@ -60,19 +60,31 @@ shipstation-partnerapi-sales-demo/
 │   │   │   ├─ CarrierTable.jsx
 │   │   │   ├─ LocationTable.jsx
 │   │   │   ├─ LoginGate.jsx      # OTP login gate
-│   │   │   └─ DemoBar.jsx
-│   │   ├─ shells/               # Page containers
-│   │   │   ├─ CarrierSettings.jsx
-│   │   │   ├─ CarrierTableSection.jsx
-│   │   │   ├─ WarehouseLocationsSection.jsx
-│   │   │   ├─ AccountSettingsElement.jsx  # ShipEngine Elements page
-│   │   │   └─ Layout.jsx
+│   │   │   ├─ DemoBar.jsx
+│   │   │   └─ *.test.jsx         # Unit tests (Vitest)
+│   │   ├── shells/
+│   │   │   └─ modern-wms/        # Page containers
+│   │   │       ├─ AccountSettingsElement.jsx  # ShipEngine Elements page
+│   │   │       ├─ CarrierSettings.jsx
+│   │   │       ├─ CarrierTableSection.jsx
+│   │   │       ├─ DashboardPage.jsx
+│   │   │       ├─ WarehouseLocationsSection.jsx
+│   │   │       ├─ Layout.jsx
+│   │   │       ├─ dashboardData.js
+│   │   │       └─ themeConfig.js
 │   │   ├── services/
 │   │   │   ├─ api.js             # API client
 │   │   │   └─ auth.js            # Local session storage for the OTP login
-│   │   └── App.jsx
+│   │   ├── utils/
+│   │   │   ├─ countries.js
+│   │   │   ├─ demoUtils.js
+│   │   │   └─ demoUtils.test.js
+│   │   ├── App.jsx
+│   │   ├── main.jsx
+│   │   └── setupTests.js
 │   ├── cypress/
-│   │   └── e2e/                  # E2E tests
+│   │   ├── e2e/                  # E2E tests
+│   │   └── support/
 │   └── package.json
 │
 ├── backend/
@@ -86,8 +98,10 @@ shipstation-partnerapi-sales-demo/
 │   │   └─ api-clients.js
 │   └── package.json
 │
-└── .github/workflows/
-    └── deploy.yml
+└── .github/
+    ├── dependabot.yml
+    └── workflows/
+        └── deploy.yml
 ```
 
 ---

@@ -30,8 +30,8 @@ updates:
         patterns:
           - "i18next"
           - "react-i18next"
-      # eslint 10 and react-hooks 7 need code changes (propTypes placement)
-      # and must move together, so keep them in one PR
+      # eslint, @eslint/js and eslint-plugin-react-hooks should move together,
+      # so keep them in one PR
       lint-tooling:
         applies-to: version-updates
         patterns:

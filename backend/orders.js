@@ -1,13 +1,15 @@
 // Shipping page backend: orders stored in DynamoDB, shipments created with
 // POST /v2/shipments, and a refresh step that syncs shipment status plus
-// label/tracking info after the ShipEngine Elements Purchase Label element
-// runs (or a label is voided inside it).
+// label/tracking info after the ShipEngine Elements label workflow runs (or a
+// label is voided inside it). Orders can also be removed from the demo's
+// DynamoDB table; that never touches ShipStation.
 const { DynamoDBClient } = require("@aws-sdk/client-dynamodb");
 const {
   DynamoDBDocumentClient,
   PutCommand,
   GetCommand,
   QueryCommand,
+  DeleteCommand,
 } = require("@aws-sdk/lib-dynamodb");
 const validation = require("./utils/validation");
 const { getPartnerApiKey } = require("./utils/api-clients");
@@ -350,5 +352,43 @@ module.exports.refreshOrder = async (event, context) => {
     return respond(500, {
       error: "Internal Server Error during order refresh",
     });
+  }
+};
+
+// DELETE /api/orders/{accountId}/{shipmentId}
+// Removes the order from the demo's DynamoDB table only. The shipment (and
+// any label) is left untouched in ShipStation; no ShipStation API is called.
+module.exports.deleteOrder = async (event, context) => {
+  const requestId = getRequestId(context);
+  try {
+    const path = validatePath(event, { needShipmentId: true });
+    if (path.error) return respond(400, { error: path.error });
+    const { accountId, shipmentId } = path;
+
+    try {
+      await docClient.send(
+        new DeleteCommand({
+          TableName: ORDERS_TABLE_NAME,
+          Key: { account_id: accountId, shipment_id: shipmentId },
+          // Only delete orders that exist, so a bad id gets a 404.
+          ConditionExpression: "attribute_exists(shipment_id)",
+        }),
+      );
+    } catch (error) {
+      if (error.name === "ConditionalCheckFailedException") {
+        return respond(404, { error: "Order not found" });
+      }
+      throw error;
+    }
+
+    logger.info("ORDER_DELETED", { accountId, shipmentId }, requestId);
+    return respond(200, { deleted: true, shipment_id: shipmentId });
+  } catch (error) {
+    logger.error(
+      "Error deleting order:",
+      { message: error.message },
+      requestId,
+    );
+    return respond(500, { error: "Internal Server Error during order delete" });
   }
 };

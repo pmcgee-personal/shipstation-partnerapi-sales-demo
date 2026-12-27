@@ -28,7 +28,7 @@ describe("Shipping Page", () => {
     created_at: "2026-12-27T05:00:00.000Z",
   };
 
-  // The Purchase Label panel requests an Elements token as soon as it mounts.
+  // The label drawer requests an Elements token as soon as it mounts.
   // These tests answer that request with a 500, so the resulting unhandled
   // rejection is expected; ignore only that one error.
   beforeEach(() => {
@@ -65,7 +65,7 @@ describe("Shipping Page", () => {
       body: { orders },
     }).as("listOrders");
 
-    // The Purchase Label element is not exercised end to end here (it calls
+    // The label element is not exercised end to end here (it calls
     // ShipEngine directly); keep its token request from reaching a real API.
     cy.intercept("GET", "**/api/elements-token/**", {
       statusCode: 500,
@@ -87,13 +87,15 @@ describe("Shipping Page", () => {
 
     cy.contains("h2", "Orders").should("be.visible");
     cy.contains("th", "Shipment ID").should("be.visible");
-    cy.contains("th", "Label / Tracking").should("be.visible");
+    cy.contains("th", "Status").should("be.visible");
+    cy.contains("th", "Ship To").should("be.visible");
+    cy.contains("th", "Tracking").should("be.visible");
+    cy.contains("th", "Order Type").should("not.exist");
+    cy.contains("th", "Created").should("not.exist");
 
     cy.contains("tr", "se-111").within(() => {
       cy.contains("pending").should("be.visible");
-      cy.contains("US Domestic Order").should("be.visible");
       cy.contains("Demo Recipient - El Segundo, CA, US").should("be.visible");
-      cy.contains("No label").should("be.visible");
     });
   });
 
@@ -103,7 +105,7 @@ describe("Shipping Page", () => {
     cy.contains("No orders yet.").should("be.visible");
   });
 
-  it("creates a US domestic order and opens the label panel for it", () => {
+  it("creates a US domestic order and opens the label drawer for it", () => {
     visitShippingPage([existingOrder]);
 
     cy.intercept("POST", "**/api/orders/*", (req) => {
@@ -114,7 +116,7 @@ describe("Shipping Page", () => {
     cy.contains("button", "New US Domestic Order").click();
     cy.wait("@createOrder");
 
-    // New order is added to the top of the grid and its label panel opens.
+    // New order is added to the top of the grid and its label drawer opens.
     cy.contains("tr", "se-222").should("be.visible");
     cy.contains("p", "Shipment se-222").should("be.visible");
   });
@@ -136,7 +138,7 @@ describe("Shipping Page", () => {
     );
   });
 
-  it("opens the label panel when a row is clicked and refreshes the order on close", () => {
+  it("opens the label drawer when a row is clicked and refreshes the order on close", () => {
     visitShippingPage([existingOrder]);
 
     cy.intercept("POST", "**/api/orders/*/*/refresh", {
@@ -160,6 +162,64 @@ describe("Shipping Page", () => {
       cy.contains("label purchased").should("be.visible");
       cy.contains("9400111899223674205955").should("be.visible");
     });
+  });
+
+  it("deletes an order after the confirm prompt", () => {
+    visitShippingPage([existingOrder]);
+
+    cy.intercept("DELETE", "**/api/orders/*/*", {
+      statusCode: 200,
+      body: { deleted: true, shipment_id: "se-111" },
+    }).as("deleteOrder");
+
+    cy.on("window:confirm", (text) => {
+      expect(text).to.contain("se-111");
+      return true;
+    });
+
+    cy.get('button[aria-label="Delete shipment se-111"]').click();
+    cy.wait("@deleteOrder");
+
+    cy.contains("tr", "se-111").should("not.exist");
+    // Deleting must not open the label drawer.
+    cy.contains("p", "Shipment se-111").should("not.exist");
+    cy.contains("No orders yet.").should("be.visible");
+  });
+
+  it("keeps the order when the delete confirm prompt is cancelled", () => {
+    visitShippingPage([existingOrder]);
+
+    cy.intercept("DELETE", "**/api/orders/*/*", {
+      statusCode: 200,
+      body: { deleted: true, shipment_id: "se-111" },
+    }).as("deleteOrder");
+
+    cy.on("window:confirm", () => false);
+
+    cy.get('button[aria-label="Delete shipment se-111"]').click();
+
+    cy.contains("tr", "se-111").should("be.visible");
+    cy.get("@deleteOrder.all").should("have.length", 0);
+  });
+
+  it("shows an error and keeps the order when delete fails", () => {
+    visitShippingPage([existingOrder]);
+
+    cy.intercept("DELETE", "**/api/orders/*/*", {
+      statusCode: 500,
+      body: { error: "Internal Server Error during order delete" },
+    }).as("deleteOrderError");
+
+    cy.on("window:confirm", () => true);
+
+    cy.get('button[aria-label="Delete shipment se-111"]').click();
+    cy.wait("@deleteOrderError");
+
+    cy.contains("Error:").should("be.visible");
+    cy.contains("Internal Server Error during order delete").should(
+      "be.visible",
+    );
+    cy.contains("tr", "se-111").should("be.visible");
   });
 
   it("shows the no-account message when no account is selected", () => {

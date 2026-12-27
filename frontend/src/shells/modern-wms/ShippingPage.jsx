@@ -1,6 +1,6 @@
 // frontend/src/shells/modern-wms/ShippingPage.jsx
 //
-// Orders grid + Purchase Label element. Orders are created from the
+// Orders grid + Label Workflow drawer. Orders are created from the
 // backend's order-type registry (backend/utils/orderTypes.js): with one type
 // the button creates it directly; with several it becomes a dropdown, so
 // adding a type needs no change here.
@@ -81,8 +81,7 @@ function ShippingPage({ activeAccountId }) {
   };
 
   // Opening/closing the label panel. When the panel moves away from a
-  // shipment, refresh it: that picks up a label voided inside the element,
-  // which has no callback of its own.
+  // shipment, refresh it so the grid shows its latest label state.
   const selectOrder = (nextShipmentId) => {
     const previous = selectedShipmentId;
     setSelectedShipmentId(nextShipmentId);
@@ -102,6 +101,30 @@ function ShippingPage({ activeAccountId }) {
       setError(err.message || "Failed to create order.");
     } finally {
       setIsCreating(false);
+    }
+  };
+
+  // Removes the order from this demo's table only. The shipment and any label
+  // are left untouched in ShipStation.
+  const handleDelete = async (shipmentId) => {
+    const confirmed = window.confirm(
+      `Delete shipment ${shipmentId} from this demo?\n\nThe shipment and any label in ShipStation are not changed.`,
+    );
+    if (!confirmed) return;
+
+    setError(null);
+    try {
+      await api.deleteOrder(activeAccountId, shipmentId);
+      setOrders((prev) =>
+        prev.filter((order) => order.shipment_id !== shipmentId),
+      );
+      // Close the panel without refreshing: the order no longer exists.
+      setSelectedShipmentId((current) =>
+        current === shipmentId ? null : current,
+      );
+    } catch (err) {
+      console.error("Order delete failed:", err);
+      setError(err.message || "Failed to delete order.");
     }
   };
 
@@ -126,9 +149,6 @@ function ShippingPage({ activeAccountId }) {
     );
   }
 
-  const orderTypeLabels = Object.fromEntries(
-    orderTypes.map((type) => [type.id, type.label]),
-  );
   const hasSingleType = orderTypes.length === 1;
   const newOrderDisabled = isCreating || isLoading || orderTypes.length === 0;
   const newOrderClasses = `inline-flex shrink-0 items-center justify-center px-5 py-2.5 rounded-md font-semibold text-sm transition-colors ${themeConfig.colors.primaryButtonBg} ${themeConfig.colors.primaryButtonText} ${themeConfig.colors.primaryButtonHover} disabled:opacity-50 disabled:cursor-not-allowed`;
@@ -154,12 +174,7 @@ function ShippingPage({ activeAccountId }) {
         className={`${themeConfig.colors.cardBg} p-6 rounded-lg shadow-sm border border-gray-100`}
       >
         <div className="flex justify-between items-center mb-2">
-          <div>
-            <h2 className="text-xl font-bold text-gray-800">Orders</h2>
-            <p className="text-gray-500 mt-1">
-              Create an order, then select it to buy, view or void its label.
-            </p>
-          </div>
+          <h2 className="text-xl font-bold text-gray-800">Orders</h2>
           <div className="flex space-x-3">
             <button
               onClick={handleReload}
@@ -223,7 +238,7 @@ function ShippingPage({ activeAccountId }) {
           isLoading={isLoading}
           selectedShipmentId={selectedShipmentId}
           onSelect={selectOrder}
-          orderTypeLabels={orderTypeLabels}
+          onDelete={handleDelete}
         />
       </div>
     </div>

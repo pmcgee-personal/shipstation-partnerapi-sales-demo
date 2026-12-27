@@ -6,7 +6,6 @@ import {
   Truck,
   Settings,
   Settings2,
-  Users,
 } from "lucide-react";
 
 import { themeConfig } from "./themeConfig";
@@ -88,12 +87,6 @@ function Layout({ activeAccountId }) {
               );
             })}
           </nav>
-        </div>
-
-        {/* Footer of Sidebar */}
-        <div className="p-4 border-t border-slate-800 text-xs text-slate-500 flex items-center space-x-2">
-          <Users size={14} />
-          <span>Demo Session</span>
         </div>
       </div>
 

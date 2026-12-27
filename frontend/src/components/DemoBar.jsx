@@ -1,10 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import PropTypes from "prop-types";
 import {
-  PlaySquare,
+  Settings2,
   Plus,
   RefreshCcw,
-  ChevronDown,
   Loader2,
   AlertCircle,
   LogOut,
@@ -89,23 +88,20 @@ function DemoBar({ activeAccountId, setActiveAccountId, userEmail, onLogout }) {
     <div className="bg-slate-900 text-slate-300 text-sm py-2 px-4 flex items-center justify-between border-b border-slate-700 shadow-sm relative">
       {/* Left Side */}
       <div className="flex items-center space-x-6">
-        <div className="flex items-center space-x-2 text-white font-medium">
-          <PlaySquare size={16} className="text-emerald-400" />
-          <span>SALES DEMO</span>
+        {/* Same mark as the sidebar brand, kept at the old "SALES DEMO" size
+            so the bar height (assumed by Layout's h-[calc(100vh-38px)]) is
+            unchanged. */}
+        <div className="flex items-center space-x-2 text-white font-bold tracking-wide">
+          <Settings2 size={16} className="text-blue-400" />
+          <span>ApexWMS</span>
         </div>
 
-        {/* Error Banner Injection */}
-        {error ? (
+        {/* Error Banner Injection. The template picker is hidden until there
+            is more than one template. */}
+        {error && (
           <div className="absolute left-40 bg-rose-950/80 text-rose-300 border border-rose-800/50 px-3 py-1 rounded flex items-center space-x-2 animate-in fade-in zoom-in duration-200">
             <AlertCircle size={14} />
             <span className="text-xs font-medium">{error}</span>
-          </div>
-        ) : (
-          <div className="flex items-center space-x-2">
-            <span className="text-slate-500">Template:</span>
-            <span className="bg-slate-800 px-2 py-1 rounded text-slate-300 flex items-center">
-              Modern WMS <ChevronDown size={14} className="ml-1 opacity-50" />
-            </span>
           </div>
         )}
       </div>

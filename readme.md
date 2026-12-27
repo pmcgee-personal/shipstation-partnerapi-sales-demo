@@ -13,6 +13,8 @@ A full-stack test harness demonstrating ShipStation Partner API integration with
 │  ├─ Dashboard: Account creation         │
 │  ├─ Carrier Settings: Sync & connect    │
 │  ├─ Warehouse Locations: Add locations  │
+│  ├─ Shipping: Orders grid + Purchase    │
+│  │  Label Element (buy/view/void)       │
 │  └─ Account Settings: ShipEngine        │
 │     Elements (carriers, external        │
 │     carriers, payment, warehouses)      │
@@ -26,6 +28,8 @@ A full-stack test harness demonstrating ShipStation Partner API integration with
 │  ├─ directLogin (to ShipStation)  │     │
 │  ├─ listCarriers, listWarehouses  ├ Cognito-authorized
 │  ├─ createWarehouse               │     │
+│  ├─ createShipment, listOrders,   │     │
+│  ├─ refreshOrder, listOrderTypes  │     │
 │  └─ generateElementsToken         ┘     │
 └─────────────────┬───────────────────────┘
                   │
@@ -59,6 +63,7 @@ shipstation-partnerapi-sales-demo/
 │   │   ├── components/           # UI components
 │   │   │   ├─ CarrierTable.jsx
 │   │   │   ├─ LocationTable.jsx
+│   │   │   ├─ OrdersTable.jsx
 │   │   │   ├─ LoginGate.jsx      # OTP login gate
 │   │   │   ├─ DemoBar.jsx
 │   │   │   └─ *.test.jsx         # Unit tests (Vitest)
@@ -68,6 +73,9 @@ shipstation-partnerapi-sales-demo/
 │   │   │       ├─ CarrierSettings.jsx
 │   │   │       ├─ CarrierTableSection.jsx
 │   │   │       ├─ DashboardPage.jsx
+│   │   │       ├─ ShippingPage.jsx           # Orders grid + label panel
+│   │   │       ├─ PurchaseLabelPanel.jsx     # Elements Purchase Label
+│   │   │       ├─ useFreshElementsContainer.js
 │   │   │       ├─ WarehouseLocationsSection.jsx
 │   │   │       ├─ Layout.jsx
 │   │   │       ├─ dashboardData.js
@@ -89,12 +97,14 @@ shipstation-partnerapi-sales-demo/
 │
 ├── backend/
 │   ├── handler.js                # Lambda handlers
+│   ├── orders.js                 # Orders / shipments Lambdas
 │   ├── serverless.yml            # Infrastructure
 │   ├── utils/
 │   │   ├─ validation.js
 │   │   ├─ auth.js                # Cognito OTP helpers
 │   │   ├─ database.js
 │   │   ├─ warehouse.js
+│   │   ├─ orderTypes.js          # Order-type registry
 │   │   └─ api-clients.js
 │   └── package.json
 │
@@ -170,6 +180,11 @@ ALLOWED_EMAIL="you@example.com" ALLOWED_EMAIL_DOMAIN="@yourcompany.com" serverle
 No SES setup is required: Cognito's built-in email service delivers the
 one-time codes.
 
+The orders table (`shipstation-partnerapi-demo-orders`, override with
+`ORDERS_TABLE_NAME`) is created by `serverless deploy`. It is set to `Retain`,
+so removing the stack does not delete order history. The deploy role needs
+DynamoDB table create/describe/tag permissions the first time it runs.
+
 ---
 
 ## 🧪 Testing
@@ -214,6 +229,22 @@ All other endpoints below require that ID token in the `Authorization` header
 - `GET /api/warehouses/{accountId}` — List warehouse locations
 - `POST /api/warehouses/{accountId}` — Create new warehouse
 
+### Orders (Shipping page)
+
+- `GET /api/order-types` — Order types the UI can create (from the backend registry)
+- `POST /api/orders/{accountId}` — Create an order: `{ "orderType": "us_domestic" }`
+  looks up the account's default warehouse, runs `POST /v2/shipments`, and
+  stores the result in the orders table
+- `GET /api/orders/{accountId}` — List the account's orders, newest first
+- `POST /api/orders/{accountId}/{shipmentId}/refresh` — Re-sync shipment status
+  and label/tracking from ShipStation (`GET /v2/shipments/{id}` and
+  `GET /v2/labels?shipment_id=`)
+
+Order types live in `backend/utils/orderTypes.js`. To add one (e.g. US
+international), add an entry with a unique `id`, `label`, `description` and a
+`buildShipment({ warehouse })` function; the UI picks it up from
+`/api/order-types` and the New Order button becomes a dropdown.
+
 ### ShipEngine Elements
 
 - `GET /api/elements-token/{accountId}` — Sign a short-lived (1hr) ShipEngine
@@ -241,6 +272,14 @@ under one provider shares one implicit `elements-container` shadow root and
 stacks regardless of any outer layout CSS). Connect and Manage External
 Carrier intentionally share one container since they're meant to stack
 within the same column.
+
+The "Shipping" nav page (`ShippingPage.jsx`) lists the orders above and, when an
+order is selected (or just created), mounts `PurchaseLabel.Element` for that
+shipment in `PurchaseLabelPanel.jsx`. The same element is used to view tracking
+and void a label. `onLabelCreateSuccess` refreshes the order. The element has no
+void callback, so a voided label shows in the grid after the panel is closed or
+another order is selected (that triggers the refresh). The element only buys
+labels for shipments in `pending` status.
 
 **CSP note:** this app doesn't currently set a Content-Security-Policy
 header/meta tag, so the Elements payment-method iframe

@@ -1,5 +1,5 @@
 import PropTypes from "prop-types";
-import { Loader2 } from "lucide-react";
+import { Loader2, Trash2 } from "lucide-react";
 
 const STATUS_STYLES = {
   pending: "bg-amber-100 text-amber-800",
@@ -11,11 +11,6 @@ const STATUS_STYLES = {
 const formatStatus = (status) =>
   status ? status.replace(/_/g, " ") : "unknown";
 
-const formatCreated = (value) => {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "-" : date.toLocaleString();
-};
-
 const formatShipTo = (order) => {
   const place = [order.ship_to_city, order.ship_to_state, order.ship_to_country]
     .filter(Boolean)
@@ -23,7 +18,7 @@ const formatShipTo = (order) => {
   return [order.ship_to_name, place].filter(Boolean).join(" - ") || "-";
 };
 
-function LabelCell({ order }) {
+function TrackingCell({ order }) {
   if (order.tracking_number) {
     return (
       <span className="font-mono text-xs text-gray-800">
@@ -34,10 +29,10 @@ function LabelCell({ order }) {
   if (order.label_status === "voided") {
     return <span className="text-gray-500">Voided</span>;
   }
-  return <span className="text-gray-400">No label</span>;
+  return <span className="text-gray-400">-</span>;
 }
 
-LabelCell.propTypes = {
+TrackingCell.propTypes = {
   order: PropTypes.object.isRequired,
 };
 
@@ -46,7 +41,7 @@ function OrdersTable({
   isLoading = false,
   selectedShipmentId = null,
   onSelect,
-  orderTypeLabels = {},
+  onDelete = null,
 }) {
   if (isLoading) {
     return (
@@ -62,14 +57,9 @@ function OrdersTable({
     );
   }
 
-  const columns = [
-    "Shipment ID",
-    "Status",
-    "Order Type",
-    "Created",
-    "Ship To",
-    "Label / Tracking",
-  ];
+  const columns = ["Shipment ID", "Status", "Ship To", "Tracking"];
+  // The delete column only exists when the parent supplies a handler.
+  const columnCount = columns.length + (onDelete ? 1 : 0);
 
   return (
     <div className="mt-6 bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
@@ -85,13 +75,18 @@ function OrdersTable({
                 {column}
               </th>
             ))}
+            {onDelete && (
+              <th scope="col" className="px-6 py-3.5 w-16">
+                <span className="sr-only">Actions</span>
+              </th>
+            )}
           </tr>
         </thead>
         <tbody className="bg-white divide-y divide-gray-200">
           {orders.length === 0 ? (
             <tr>
               <td
-                colSpan={columns.length}
+                colSpan={columnCount}
                 className="px-6 py-12 text-center text-gray-500 text-sm"
               >
                 No orders yet. Click the button above to create one.
@@ -126,19 +121,30 @@ function OrdersTable({
                     </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {orderTypeLabels[order.order_type] ||
-                      order.order_type ||
-                      "-"}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {formatCreated(order.created_at)}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     {formatShipTo(order)}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm">
-                    <LabelCell order={order} />
+                    <TrackingCell order={order} />
                   </td>
+                  {onDelete && (
+                    <td className="px-6 py-4 whitespace-nowrap text-right">
+                      <button
+                        type="button"
+                        title="Delete shipment"
+                        aria-label={`Delete shipment ${order.shipment_id}`}
+                        // The row opens the drawer on click/Enter; keep the
+                        // delete button from triggering that as well.
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          onDelete(order.shipment_id);
+                        }}
+                        onKeyDown={(event) => event.stopPropagation()}
+                        className="p-1.5 rounded-md text-gray-400 hover:text-red-600 hover:bg-red-50"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </td>
+                  )}
                 </tr>
               );
             })
@@ -154,7 +160,7 @@ OrdersTable.propTypes = {
   isLoading: PropTypes.bool,
   selectedShipmentId: PropTypes.string,
   onSelect: PropTypes.func.isRequired,
-  orderTypeLabels: PropTypes.objectOf(PropTypes.string),
+  onDelete: PropTypes.func,
 };
 
 export default OrdersTable;

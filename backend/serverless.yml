@@ -42,12 +42,14 @@ provider:
       Resource:
         - arn:aws:dynamodb:*:*:table/shipstation-partnerapi-demo-accounts
     # Orders table (created below as OrdersTable). Query lists an account's
-    # orders; Put/Get back createShipment and refreshOrder.
+    # orders; Put/Get back createShipment and refreshOrder; DeleteItem backs
+    # deleteOrder.
     - Effect: Allow
       Action:
         - dynamodb:PutItem
         - dynamodb:GetItem
         - dynamodb:Query
+        - dynamodb:DeleteItem
       Resource:
         - Fn::GetAtt: [OrdersTable, Arn]
     - Effect: Allow
@@ -201,6 +203,17 @@ functions:
       - http:
           path: api/orders/{accountId}/{shipmentId}/refresh
           method: post
+          cors: true
+          authorizer: *cognitoAuthorizer
+
+  # Removes an order from the orders table only. Nothing is changed in
+  # ShipStation.
+  deleteOrder:
+    handler: orders.deleteOrder
+    events:
+      - http:
+          path: api/orders/{accountId}/{shipmentId}
+          method: delete
           cors: true
           authorizer: *cognitoAuthorizer
 

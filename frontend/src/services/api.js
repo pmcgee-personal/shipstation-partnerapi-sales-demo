@@ -274,4 +274,22 @@ export const api = {
     }
     return response.json();
   },
+
+  // Removes the order from the demo's own table only; nothing is changed in
+  // ShipStation. Plain fetch (no retry), like createOrder.
+  deleteOrder: async (accountId, shipmentId) => {
+    const response = await fetch(
+      `${API_BASE_URL}/api/orders/${accountId}/${shipmentId}`,
+      {
+        method: "DELETE",
+        headers: authHeaders(),
+      },
+    );
+    if (!response.ok) {
+      handleUnauthorized(response);
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.error || "Failed to delete order.");
+    }
+    return response.json();
+  },
 };

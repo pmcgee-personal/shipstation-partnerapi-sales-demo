@@ -213,4 +213,65 @@ export const api = {
     const data = await response.json();
     return data.token;
   },
+
+  // ---- Shipping page: orders + Purchase Label element ----
+
+  // Order types the UI may create (served from the backend registry).
+  listOrderTypes: async () => {
+    const response = await fetch(`${API_BASE_URL}/api/order-types`, {
+      headers: authHeaders(),
+    });
+    if (!response.ok) {
+      handleUnauthorized(response);
+      throw new Error("Failed to load order types.");
+    }
+    const data = await response.json();
+    return data.orderTypes || [];
+  },
+
+  listOrders: async (accountId) => {
+    const response = await fetch(`${API_BASE_URL}/api/orders/${accountId}`, {
+      headers: authHeaders(),
+    });
+    if (!response.ok) {
+      handleUnauthorized(response);
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.error || "Failed to load orders.");
+    }
+    const data = await response.json();
+    return data.orders || [];
+  },
+
+  // Deliberately a plain fetch (no retry): retrying a create could produce
+  // duplicate shipments.
+  createOrder: async (accountId, orderType) => {
+    const response = await fetch(`${API_BASE_URL}/api/orders/${accountId}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...authHeaders() },
+      body: JSON.stringify({ orderType }),
+    });
+    if (!response.ok) {
+      handleUnauthorized(response);
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.error || "Failed to create order.");
+    }
+    return response.json();
+  },
+
+  // Re-syncs shipment status and label/tracking from ShipStation.
+  refreshOrder: async (accountId, shipmentId) => {
+    const response = await fetch(
+      `${API_BASE_URL}/api/orders/${accountId}/${shipmentId}/refresh`,
+      {
+        method: "POST",
+        headers: authHeaders(),
+      },
+    );
+    if (!response.ok) {
+      handleUnauthorized(response);
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.error || "Failed to refresh order.");
+    }
+    return response.json();
+  },
 };

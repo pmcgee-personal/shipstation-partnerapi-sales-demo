@@ -13,6 +13,7 @@ import { themeConfig } from "./themeConfig";
 import CarrierSettings from "./CarrierSettings";
 import DashboardPage from "./DashboardPage"; // <-- Added our new import
 import AccountSettingsElement from "./AccountSettingsElement";
+import ShippingPage from "./ShippingPage";
 
 function Layout({ activeAccountId }) {
   const [activePage, setActivePage] = useState(() => {
@@ -34,7 +35,7 @@ function Layout({ activeAccountId }) {
   const menuItems = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
     { id: "inventory", label: "Inventory", icon: Package, disabled: true },
-    { id: "shipping", label: "Shipping", icon: Truck, disabled: true },
+    { id: "shipping", label: "Shipping", icon: Truck },
     { id: "settings", label: "Direct Login", icon: Settings },
     {
       id: "account-settings-element",
@@ -111,6 +112,12 @@ function Layout({ activeAccountId }) {
           )}
           {activePage === "account-settings-element" && (
             <AccountSettingsElement activeAccountId={activeAccountId} />
+          )}
+          {activePage === "shipping" && (
+            <ShippingPage
+              key={activeAccountId}
+              activeAccountId={activeAccountId}
+            />
           )}
         </main>
       </div>

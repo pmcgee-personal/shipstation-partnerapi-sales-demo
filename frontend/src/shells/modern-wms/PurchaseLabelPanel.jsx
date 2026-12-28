@@ -32,6 +32,12 @@ const elementsFeatures = {
   },
 };
 
+// Pin the Elements locale. When no locale is passed, ElementsProvider falls
+// back to navigator.language. In a browser set to en-GB that produced a
+// day-first ship date ("28/12/2026") in the Label Workflow, which showed
+// "Invalid Date" and left the first Calculate Rates click with no rates.
+const ELEMENTS_LOCALE = "en-US";
+
 function PurchaseLabelPanel({
   accountId,
   shipmentId,
@@ -131,6 +137,7 @@ function PurchaseLabelPanel({
               key={`${accountId}:${shipmentId}`}
               getToken={getToken}
               container={container}
+              locale={ELEMENTS_LOCALE}
               themeConfig={elementsThemeConfig}
               features={elementsFeatures}
               onError={(err) => console.error("[ShipEngine Elements]", err)}

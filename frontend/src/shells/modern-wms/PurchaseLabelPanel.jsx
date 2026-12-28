@@ -25,25 +25,43 @@ const elementsThemeConfig = {
 };
 
 // Services hidden from the Service dropdown and the rates list. This is a
-// deny-list keyed by carrier_code (not carrier_id): Elements has no allow-list.
+// deny-list keyed by the carrier_code that the RATES RESPONSE returns (not
+// carrier_id): Elements has no allow-list, and the match is an exact string
+// comparison, so a wrong key silently hides nothing.
 // Shape: { carrier_code: [service_code, ...] }.
+//
+// Verified from rates responses: USPS rates come back with carrier_code "usps"
+// (not "stamps_com"), and UPS rates with "ups".
+// NOT yet verified against a rates response: "fedex".
 const DISABLED_SHIPPING_SERVICES = {
-  stamps_com: [
+  // The GlobalPost service is hidden only where it is offered on the USPS
+  // account. GlobalPost's own carrier account is left alone.
+  usps: [
     "usps_first_class_mail",
     "usps_media_mail",
     "usps_parcel_select",
     "globalpost_parcel_select_smart_saver",
   ],
-  ups: ["ups_next_day_air_early_am", "ups_next_day_air"],
+  ups: [
+    "ups_next_day_air_early_am",
+    "ups_next_day_air",
+    "ups_standard",
+    "ups_express",
+    "ups_express_plus",
+    "ups_express_noon",
+  ],
   fedex: [
     "fedex_3_day_freight",
     "fedex_2_day_freight",
+    "fedex_1_day_freight",
     "fedex_first_overnight_freight",
     "fedex_first",
     "fedex_priority",
     "fedex_priority_express_freight",
     "fedex_priority_freight",
+    "fedex_priority_express",
   ],
+  globalpost: ["gde_ground_advantage", "gde_priority_mail"],
 };
 
 // Passed on LabelWorkflow.Element itself (its `features` prop goes straight to

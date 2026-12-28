@@ -87,13 +87,19 @@ function PurchaseLabelPanel({
         aria-hidden="true"
       />
 
+      {/*
+        The slide-in uses an inline transform that goes back to "none" once the
+        drawer is open. Do not use Tailwind's translate-x-0 here: it leaves a
+        transform on the panel, and a transformed ancestor changes how
+        position: fixed descendants (such as the Elements dropdown lists) are
+        placed, so the lists appear shifted and clipped on wide windows.
+      */}
       <aside
         role="dialog"
         aria-modal="true"
         aria-labelledby="purchase-label-title"
-        className={`absolute right-0 top-0 h-full w-full max-w-3xl bg-white shadow-2xl flex flex-col transform transition-transform duration-300 ease-out ${
-          isOpen ? "translate-x-0" : "translate-x-full"
-        }`}
+        className="absolute right-0 top-0 h-full w-full max-w-3xl bg-white shadow-2xl flex flex-col transition-transform duration-300 ease-out"
+        style={{ transform: isOpen ? "none" : "translateX(100%)" }}
       >
         <div className="flex justify-between items-center px-6 py-4 border-b border-gray-200">
           <div>

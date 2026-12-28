@@ -1,12 +1,6 @@
 import { useState } from "react";
 import PropTypes from "prop-types";
-import {
-  LayoutDashboard,
-  Package,
-  Truck,
-  Settings,
-  Settings2,
-} from "lucide-react";
+import { LayoutDashboard, Package, Truck, Settings } from "lucide-react";
 
 import { themeConfig } from "./themeConfig";
 import CarrierSettings from "./CarrierSettings";
@@ -48,12 +42,6 @@ function Layout({ activeAccountId }) {
       {/* 1. Left Sidebar Navigation */}
       <div className="w-64 bg-slate-900 border-r border-slate-800 flex flex-col justify-between">
         <div className="p-4 flex-1">
-          {/* Mock App Brand */}
-          <div className="flex items-center space-x-2 text-white font-bold text-lg mb-8 tracking-wide px-2">
-            <Settings2 className="text-blue-400" />
-            <span>ApexWMS</span>
-          </div>
-
           {/* Navigation Links */}
           <nav className="space-y-1">
             {menuItems.map((item) => {

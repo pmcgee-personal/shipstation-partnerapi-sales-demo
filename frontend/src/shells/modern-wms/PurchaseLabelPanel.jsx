@@ -61,7 +61,7 @@ const DISABLED_SHIPPING_SERVICES = {
     "fedex_priority_freight",
     "fedex_priority_express",
   ],
-  globalpost: ["gde_ground_advantage", "gde_priority_mail"],
+  globalpost: ["gde_ground_advantage_domestic", "gde_priority_mail_domestic"],
 };
 
 // Passed on LabelWorkflow.Element itself (its `features` prop goes straight to

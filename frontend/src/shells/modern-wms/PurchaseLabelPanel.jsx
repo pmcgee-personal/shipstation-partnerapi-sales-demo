@@ -24,11 +24,36 @@ const elementsThemeConfig = {
   },
 };
 
+// Services hidden from the Service dropdown and the rates list. This is a
+// deny-list keyed by carrier_code (not carrier_id): Elements has no allow-list.
+// Shape: { carrier_code: [service_code, ...] }.
+const DISABLED_SHIPPING_SERVICES = {
+  stamps_com: [
+    "usps_first_class_mail",
+    "usps_media_mail",
+    "usps_parcel_select",
+    "globalpost_parcel_select_smart_saver",
+  ],
+  ups: ["ups_next_day_air_early_am", "ups_next_day_air"],
+  fedex: [
+    "fedex_3_day_freight",
+    "fedex_2_day_freight",
+    "fedex_first_overnight_freight",
+    "fedex_first",
+    "fedex_priority",
+    "fedex_priority_express_freight",
+    "fedex_priority_freight",
+  ],
+};
+
 // Global features cannot be overridden per element. poweredByShipEngine
 // controls the "Powered by ShipEngine" footer logo.
 const elementsFeatures = {
   globalFeatures: {
     poweredByShipEngine: false,
+  },
+  purchaseLabelFeatures: {
+    disabledShippingServices: DISABLED_SHIPPING_SERVICES,
   },
 };
 

@@ -46,14 +46,17 @@ const DISABLED_SHIPPING_SERVICES = {
   ],
 };
 
+// Passed on LabelWorkflow.Element itself (its `features` prop goes straight to
+// the Purchase Label step), rather than through the ElementsProvider features.
+const labelWorkflowFeatures = {
+  disabledShippingServices: DISABLED_SHIPPING_SERVICES,
+};
+
 // Global features cannot be overridden per element. poweredByShipEngine
 // controls the "Powered by ShipEngine" footer logo.
 const elementsFeatures = {
   globalFeatures: {
     poweredByShipEngine: false,
-  },
-  purchaseLabelFeatures: {
-    disabledShippingServices: DISABLED_SHIPPING_SERVICES,
   },
 };
 
@@ -169,6 +172,7 @@ function PurchaseLabelPanel({
             >
               <LabelWorkflow.Element
                 multiplexedId={multiplexedId}
+                features={labelWorkflowFeatures}
                 onLabelCreateSuccess={() => {
                   console.log("[ShipEngine Elements] label created", {
                     shipmentId,

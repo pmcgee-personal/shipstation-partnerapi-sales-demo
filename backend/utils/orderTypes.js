@@ -16,17 +16,22 @@
  * already used elsewhere in this demo.
  */
 
+// The recipient is stored in the standardized (USPS-cleaned) form that the
+// Elements label workflow's address validation returns: upper case, no
+// punctuation, ZIP+4. If we send the un-cleaned form, Elements marks the
+// address "(modified)" on first open and saves a cleaned copy with a PUT
+// before it will rate. Sending the cleaned form up front avoids that step.
 const DEMO_RECIPIENT = {
-  name: "Demo Recipient",
+  name: "DEMO RECIPIENT",
   phone: "5551234567",
   email: "demo-recipient@example.com",
   company_name: "",
-  address_line1: "1990 E. Grand Avenue",
+  address_line1: "1990 E GRAND AVE",
   address_line2: "",
   address_line3: null,
-  city_locality: "El Segundo",
+  city_locality: "EL SEGUNDO",
   state_province: "CA",
-  postal_code: "90245",
+  postal_code: "90245-5013",
   country_code: "US",
   address_residential_indicator: "no",
 };
